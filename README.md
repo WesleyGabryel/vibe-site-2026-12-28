@@ -17,9 +17,9 @@ Um vídeo vertical por dia, em português brasileiro. A primeira execução gera
 | MODO ausente ou previa | Só gera o arquivo no GitHub |
 | MODO = revisao | Envia ao Zernio como rascunho, sem publicar |
 | MODO = publicar | Solicita postagem pública no Instagram e YouTube e rascunho no TikTok |
-| ATIVO = NAO | Pausa o agendamento. Execuções manuais continuam disponíveis |
+| ATIVO = NAO | Pausa a produção no GitHub. Para pausar os roteiros, pause também Roteiros do Estúdio 10 no ChatGPT. Execuções manuais continuam disponíveis |
 
-Agendamento às 14h17 em Rondônia (18h17 UTC), sujeito à fila do GitHub. Alterar o arquivo do workflow dispara uma prévia. O roteiro usa GitHub Models e o token temporário do Actions com models:read, sujeito a disponibilidade e cotas. Se o modelo não responder em JSON válido, o sistema usa um dos dez roteiros de pilotos.py. Se aquele roteiro já estiver no histórico, a execução falha em vez de repetir o episódio. Procure o aviso "Usando roteiro de reserva" no log. A voz é sintética do eSpeak NG. O vídeo usa gráficos animados e legendas por cena a 720 × 1280, 30 fps. Não inclui filmagens ou imagens de produtos.
+Agendamento às 14h17 em Rondônia (18h17 UTC), sujeito à fila do GitHub. O ChatGPT prepara dez opções de roteiro às 09h de Rondônia e atualiza roteiros.json. O programa valida o texto escolhido e usa pilotos.py como reserva. Se aquele roteiro já estiver no histórico, a execução falha em vez de repetir o episódio. Procure o aviso "Usando roteiro de reserva" no log. A voz é sintética do eSpeak NG. O vídeo usa gráficos animados e legendas por cena a 720 × 1280, 30 fps. Não inclui filmagens ou imagens de produtos.
 
 ## Experimento
 
@@ -35,6 +35,6 @@ O índice usa os últimos 40 episódios e normaliza por rede. A primeira mediç�
 - Antes de repetir uma falha, confira a fila do Zernio. A chave diária de idempotência reduz duplicatas. Aceitação da requisição não garante publicação. Confira o resultado de cada rede no Zernio.
 - A falta de permissão de Analytics pode interromper a próxima execução. Confira o plano e as contas vinculadas. Use previa para testar sem API social.
 - A geração automática pode errar. Confira fontes, direitos autorais e divulgações de publicidade antes de aprovar. Sem links de afiliado automáticos, promessas de renda ou garantia de monetização.
-- Para rodar localmente em Ubuntu ou Mint, instale ffmpeg, espeak-ng, fonts-dejavu-core e python3-pil. Execute `/usr/bin/python3 -m unittest` e depois `/usr/bin/python3 studio.py` com MODELS_TOKEN no ambiente. O diretório studio é ignorado pelo Git.
+- Para rodar localmente em Ubuntu ou Mint, instale ffmpeg, espeak-ng, fonts-dejavu-core e python3-pil. Execute `/usr/bin/python3 -m unittest` e depois `/usr/bin/python3 studio.py`. O diretório studio é ignorado pelo Git.
 
 [Publicação](https://docs.zernio.com/v2/posts/create-post) · [TikTok](https://docs.zernio.com/platforms/tiktok/posts) · [Métricas](https://docs.zernio.com/multi-tenant/analytics)
