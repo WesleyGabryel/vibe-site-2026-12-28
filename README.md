@@ -7,16 +7,16 @@ Um vídeo vertical por dia, em português brasileiro. A primeira execução gera
 ## Primeiros passos pelo celular
 
 1. Abra Actions → Estúdio 10. Na execução concluída, baixe o artefato episodio. Ele inclui o MP4 e o roteiro. O resumo da execução mostra os resultados por nicho.
-2. No Zernio, crie um perfil dedicado com uma conta de cada rede, Instagram profissional, canal do YouTube e TikTok. Verifique o custo e a disponibilidade de publicação e Analytics no seu plano. Use uma chave limitada a esse perfil.
+2. No Zernio, crie um perfil dedicado com uma conta de cada rede, Instagram profissional e TikTok. Verifique o custo e a disponibilidade de publicação e Analytics no seu plano. Use uma chave limitada a esse perfil.
 3. No GitHub, em Settings → Secrets and variables → Actions → Secrets → New repository secret, salve ZERNIO_KEY com a chave de API do Zernio. Nunca coloque chaves no código, no chat ou em Variables.
 4. Na aba Variables, crie MODO com o valor revisao. Execute Run workflow. Confira a conta, a narração e os fatos no rascunho do Zernio. Para alimentar as métricas, publique o próprio rascunho, sem criar outra postagem.
-5. Apenas quando quiser liberar envios públicos automáticos, altere MODO para publicar. O próximo episódio irá para Instagram e YouTube públicos e para a caixa de entrada do TikTok, onde você conclui a postagem. O canal é destinado a adultos. Para manter controle editorial, continue em revisao.
+5. Apenas quando quiser liberar envios públicos automáticos, altere MODO para publicar. O próximo episódio irá para Instagram público e para a caixa de entrada do TikTok, onde você conclui a postagem. O canal é destinado a adultos. Para manter controle editorial, continue em revisao.
 
 | Variável | Efeito |
 |---|---|
 | MODO ausente ou previa | Só gera o arquivo no GitHub |
 | MODO = revisao | Envia ao Zernio como rascunho, sem publicar |
-| MODO = publicar | Solicita postagem pública no Instagram e YouTube e rascunho no TikTok |
+| MODO = publicar | Solicita postagem pública no Instagram e rascunho no TikTok |
 | ATIVO = NAO | Pausa a produção no GitHub. Para pausar os roteiros, pause também Roteiros do Estúdio 10 no ChatGPT. Execuções manuais continuam disponíveis |
 
 Agendamento às 14h17 em Rondônia (18h17 UTC), sujeito à fila do GitHub. O ChatGPT prepara dez opções de roteiro às 09h de Rondônia e atualiza roteiros.json. O programa valida o texto escolhido e usa pilotos.py como reserva. Se aquele roteiro já estiver no histórico, a execução falha em vez de repetir o episódio. Procure o aviso "Usando roteiro de reserva" no log. A voz é sintética do eSpeak NG. O vídeo usa gráficos animados e legendas por cena a 720 × 1280, 30 fps. Não inclui filmagens ou imagens de produtos.
