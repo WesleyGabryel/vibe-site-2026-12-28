@@ -1,0 +1,57 @@
+name: Turma Pingo 3D
+on:
+  workflow_dispatch:
+    inputs:
+      tema:
+        type: choice
+        description: Brincadeira
+        options: [memoria, pulo, tamanho, posicao]
+        default: memoria
+  schedule:
+    - cron: '23 14 * * *'
+  push:
+    branches: [main]
+    paths: ['.github/workflows/pingo.yml']
+permissions:
+  contents: read
+concurrency: pingo-3d
+jobs:
+  animar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - id: fila
+        env:
+          TEMA: ${{ inputs.tema }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+            case "$(date -u +%F)" in
+              2026-12-30) TEMA=pulo ;;
+              2026-12-31) TEMA=tamanho ;;
+              2027-01-01) TEMA=posicao ;;
+              *) exit 0 ;;
+            esac
+          fi
+          echo "tema=${TEMA:-memoria}" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v5
+        if: steps.fila.outputs.tema != ''
+        with:
+          persist-credentials: false
+      - name: Gerar prévia infantil
+        if: steps.fila.outputs.tema != ''
+        env:
+          TEMA: ${{ steps.fila.outputs.tema }}
+          SIZE: '80'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y blender ffmpeg espeak-ng fonts-dejavu-core
+          bash pingo/gerar.sh "$TEMA"
+      - uses: actions/upload-artifact@v6
+        if: steps.fila.outputs.tema != ''
+        with:
+          name: Pingo-${{ steps.fila.outputs.tema }}
+          path: |
+            Pingo.mp4
+            episodio.json
+          if-no-files-found: error
+          retention-days: 14
