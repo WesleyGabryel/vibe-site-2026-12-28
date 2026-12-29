@@ -7,7 +7,7 @@ from render import render
 
 NICHES=['Achadinhos','IA e tecnologia','Educação financeira','Curiosidades e mistérios',
         'História','Psicologia','Academia','Histórias bíblicas','Terror','Motivação']
-NETWORKS=('instagram','youtube','tiktok')
+NETWORKS=('instagram','tiktok')
 ROOT=Path('studio')
 BASE='https://api.zernio.com/v2/'
 TZ=timezone(timedelta(hours=-4))
@@ -66,8 +66,8 @@ def choose(history):
     baseline={p:statistics.mean([e['stats'][p] for e in recent if p in e['stats']] or [0]) for p in NETWORKS}
     values={n:[] for n in NICHES}
     for e in recent:
-        if e['stats']:
-            values[e['topic']].append(statistics.mean((1+s)/(1+baseline[p]) for p,s in e['stats'].items()))
+        if set(e['stats']).intersection(NETWORKS):
+            values[e['topic']].append(statistics.mean((1+s)/(1+baseline[p]) for p,s in e['stats'].items() if p in NETWORKS))
     scores={n:(sum(xs)+2)/(len(xs)+2) for n,xs in values.items()}
     last={n:max((i for i,e in enumerate(history) if e['topic']==n),default=-1) for n in NICHES}
     if -1 in last.values() or len(history)%4==0 or not any(values.values()):
@@ -93,8 +93,7 @@ def deliver(path,targets,title,mode,day):
     with urlopen(Request(upload['uploadUrl'],data,{'Content-Type':'video/mp4'},method='PUT'),timeout=180): pass
     ready=api('media/uploads/'+upload['id']+'/complete',{})
     if ready.get('status')!='completed': raise ValueError('Upload incompleto')
-    options={'youtube':dict(title=title,visibility='public',madeForKids=False),
-             'instagram':{},'tiktok':dict(draft=True)}
+    options={'instagram':{},'tiktok':dict(draft=True)}
     body=dict(content=title+' • Roteiro e voz com IA',mediaItems=[dict(type='video',url=ready['url'])],
               platforms=[dict(platform=p,accountId=targets[p]['id'],platformOptions=options[p]) for p in NETWORKS])
     body['isDraft' if mode=='revisao' else 'publishNow']=True
