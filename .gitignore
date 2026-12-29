@@ -1,0 +1,7 @@
+*.env
+.env*
+*.key
+studio/
+__pycache__/
+*.mp4
+*.wav
