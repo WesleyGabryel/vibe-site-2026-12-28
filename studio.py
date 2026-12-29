@@ -76,29 +76,15 @@ def choose(history):
     return max(eligible,key=lambda n:(scores[n],-last[n])),scores
 
 def write_script(topic,history,day):
-    previous=[e['title'] for e in history if e['topic']==topic][-30:]
-    prompt=f"""Crie um vídeo vertical original em português brasileiro para adultos.
-Tema {topic}. Edição {day}. Evite estes títulos e assuntos: {previous}.
-Uma pergunta forte, um exemplo concreto, uma explicação útil e um final memorável.
-Não invente dados ou experiências, ofertas, preços ou promessas. Sem recomendações
-médicas, de investimento ou diagnósticos. Terror deve começar com 'Ficção'.
-História bíblica deve indicar o livro e capítulo. Sem emojis, URLs ou marcas.
-Responda em JSON com title (até 80 caracteres) e scenes (6 a 9 frases narráveis,
-uma por cena de até 100 caracteres, total de 60 a 95 palavras)."""
-    for i in range(3):
-        response=request('https://models.github.ai/inference/chat/completions',os.environ['MODELS_TOKEN'],
-            dict(model=os.getenv('MODEL','openai/gpt-4.1-mini'),messages=[dict(role='user',content=prompt)],
-                 response_format={'type':'json_object'},max_tokens=900))
-        try:
-            data=json.loads(response['choices'][0]['message']['content'])
-            title,scenes=data['title'],data['scenes']
-            if (isinstance(title,str) and 3<len(title)<=90 and title not in previous
-                and isinstance(scenes,list) and 6<=len(scenes)<=9
-                and all(isinstance(s,str) and 3<len(s)<=105 and max(map(len,s.split()),default=99)<24 for s in scenes)):
-                return title,scenes
-        except (ValueError,TypeError,KeyError,IndexError): pass
-        prompt+=' Revise os limites e o formato JSON.'
-    raise ValueError('Roteiro inválido. Envio cancelado.')
+    scripts=json.loads(Path('roteiros.json').read_text())
+    if len(scripts)!=len(NICHES): raise ValueError('Banco incompleto')
+    scenes=scripts[NICHES.index(topic)]
+    if not (isinstance(scenes,list) and 6<=len(scenes)<=9 and
+            all(isinstance(s,str) and 3<len(s)<=105 and max(map(len,s.split()),default=99)<24 for s in scenes)):
+        raise ValueError('Cenas inválidas')
+    if any(e['title']==scenes[0] for e in history):
+        raise ValueError('Aguardando roteiro novo')
+    return scenes[0],scenes
 
 def deliver(path,targets,title,mode,day):
     data=path.read_bytes()
@@ -142,7 +128,7 @@ def main():
         scenes=PILOTOS[NICHES.index(topic)].split('|')
         title=scenes[0]
         if any(e['title']==title for e in history):
-            raise RuntimeError('Reserva já usada. Verifique o GitHub Models.') from error
+            raise RuntimeError('Reserva já usada. Verifique roteiros.json.') from error
     path=ROOT/(day+'.mp4')
     (ROOT/'roteiro.txt').write_text('\n\n'.join([topic,title]+scenes))
     render(topic,scenes,path)
