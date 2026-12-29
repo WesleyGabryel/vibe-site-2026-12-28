@@ -2,7 +2,7 @@
 
 Um vídeo vertical por dia, em português brasileiro. A primeira execução gera uma prévia. Sem contas conectadas, nenhum vídeo sai para as redes.
 
-**[Abrir episódios e executar](../../actions/workflows/diario.yml)** · [Conectar contas no Zernio](https://zernio.com) · [Segredos](../../settings/secrets/actions) · [Variáveis](../../settings/variables/actions)
+**[Abrir episódios e executar](https://github.com/WesleyGabryel/vibe-site-2026-12-28/actions/workflows/diario.yml)** · [Conectar contas no Zernio](https://zernio.com) · [Segredos](https://github.com/WesleyGabryel/vibe-site-2026-12-28/settings/secrets/actions) · [Variáveis](https://github.com/WesleyGabryel/vibe-site-2026-12-28/settings/variables/actions)
 
 ## Primeiros passos pelo celular
 
@@ -19,7 +19,7 @@ Um vídeo vertical por dia, em português brasileiro. A primeira execução gera
 | MODO = publicar | Solicita postagem pública no Instagram e YouTube e rascunho no TikTok |
 | ATIVO = NAO | Pausa o agendamento. Execuções manuais continuam disponíveis |
 
-Agendamento às 14h17 em Rondônia (18h17 UTC), sujeito à fila do GitHub. Alterar o arquivo do workflow dispara uma prévia. O roteiro usa GitHub Models e o token temporário do Actions com models:read, sujeito a disponibilidade e cotas. A voz é sintética do eSpeak NG. O vídeo usa gráficos animados e legendas por cena a 720 × 1280, 30 fps. Não inclui filmagens ou imagens de produtos.
+Agendamento às 14h17 em Rondônia (18h17 UTC), sujeito à fila do GitHub. Alterar o arquivo do workflow dispara uma prévia. O roteiro usa GitHub Models e o token temporário do Actions com models:read, sujeito a disponibilidade e cotas. Se o modelo não responder em JSON válido, o sistema usa um dos dez roteiros de pilotos.py. Se aquele roteiro já estiver no histórico, a execução falha em vez de repetir o episódio. Procure o aviso "Usando roteiro de reserva" no log. A voz é sintética do eSpeak NG. O vídeo usa gráficos animados e legendas por cena a 720 × 1280, 30 fps. Não inclui filmagens ou imagens de produtos.
 
 ## Experimento
 
