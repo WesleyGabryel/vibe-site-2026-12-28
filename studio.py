@@ -17,7 +17,11 @@ def request(url,token,body=None,key=None):
     if key: headers['Idempotency-Key']=key
     data=json.dumps(body).encode() if body is not None else None
     with urlopen(Request(url,data,headers),timeout=100) as r:
-        return json.load(r)
+        raw=r.read()
+        try: return json.loads(raw.decode('utf-8-sig'))
+        except ValueError:
+            print('Resposta inesperada:',r.status,r.headers.get_content_type(),len(raw),'bytes')
+            raise
 
 def api(path,body=None,key=None):
     return request(BASE+path,os.environ['ZERNIO_KEY'],body,key)
@@ -130,7 +134,15 @@ def main():
         targets=accounts()
         sync(history,targets,today)
     topic,scores=choose(history)
-    title,scenes=write_script(topic,history,day)
+    try:
+        title,scenes=write_script(topic,history,day)
+    except (OSError,ValueError,KeyError,TypeError,IndexError) as error:
+        from pilotos import PILOTOS
+        print('::warning::Usando roteiro de reserva.',type(error).__name__)
+        scenes=PILOTOS[NICHES.index(topic)].split('|')
+        title=scenes[0]
+        if any(e['title']==title for e in history):
+            raise RuntimeError('Reserva já usada. Verifique o GitHub Models.') from error
     path=ROOT/(day+'.mp4')
     (ROOT/'roteiro.txt').write_text('\n\n'.join([topic,title]+scenes))
     render(topic,scenes,path)
