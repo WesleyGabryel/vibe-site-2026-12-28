@@ -1,0 +1,45 @@
+name: Estúdio 10
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 18 * * *'
+permissions:
+  contents: read
+  models: read
+concurrency: estudio-diario
+jobs:
+  produzir:
+    if: github.event_name == 'workflow_dispatch' || vars.ATIVO == 'SIM'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg espeak-ng fonts-dejavu-core python3-pil
+          /usr/bin/python3 -m unittest
+      - uses: actions/cache/restore@v4
+        with:
+          path: studio/history.json
+          key: studio-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: studio-v1-
+      - run: /usr/bin/python3 studio.py
+        env:
+          MODELS_TOKEN: ${{ github.token }}
+          ZERNIO_KEY: ${{ secrets.ZERNIO_KEY }}
+          MODO: ${{ vars.MODO || 'previa' }}
+      - uses: actions/cache/save@v4
+        if: success() && hashFiles('studio/history.json') != ''
+        with:
+          path: studio/history.json
+          key: studio-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: episodio
+          path: |
+            studio/*.mp4
+            studio/*.txt
+          retention-days: 7
