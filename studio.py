@@ -49,7 +49,7 @@ def sync(history,targets,today):
             age=(today-datetime.fromisoformat(row['publishedAt'].replace('Z','+00:00')).astimezone(TZ).date()).days
             if not 2<=age<=7 or p in entry['stats']: continue
             m=row['metrics']
-            v=next((m.get(k) for k in ('views','plays','impressions','reach') if m.get(k)!=None),None)
+            v=next((m.get(k) for k in ('views','plays','impressions','reach') if m.get(k) is not None),None)
             if v is None: continue
             engagement=sum((m.get(k) or 0)*w for k,w in [('likes',1),('comments',2),('shares',3)])
             entry['stats'][p]=math.log1p(v)*(1+min(.5,engagement/(v+50)))
@@ -120,6 +120,9 @@ def main():
     day=str(today)
     mode=os.getenv('MODO','previa')
     if mode not in ('previa','revisao','publicar'): raise ValueError('Modo inválido')
+    # Separate preview runs from the real publishing experiment.
+    if mode!='previa':
+        history=[e for e in history if e.get('post')]
     if any(e['day']==day for e in history):
         print('Edição de hoje já processada.')
         return
