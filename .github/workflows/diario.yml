@@ -1,14 +1,10 @@
 name: Estúdio 10
 on:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/diario.yml']
   workflow_dispatch:
   schedule:
     - cron: '17 18 * * *'
 permissions:
   contents: read
-  models: read
 concurrency: estudio-diario
 jobs:
   produzir:
@@ -23,17 +19,16 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y ffmpeg espeak-ng fonts-dejavu-core python3-pil
           /usr/bin/python3 -m unittest
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v5
         with:
           path: studio/history.json
           key: studio-v1-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: studio-v1-
       - run: /usr/bin/python3 studio.py
         env:
-          MODELS_TOKEN: ${{ github.token }}
-          ZERNIO_KEY: ${{ github.event_name != 'push' && secrets.ZERNIO_KEY || '' }}
-          MODO: ${{ github.event_name == 'push' && 'previa' || vars.MODO || 'previa' }}
-      - uses: actions/cache/save@v4
+          ZERNIO_KEY: ${{ secrets.ZERNIO_KEY }}
+          MODO: ${{ vars.MODO || 'previa' }}
+      - uses: actions/cache/save@v5
         if: success() && hashFiles('studio/history.json') != ''
         with:
           path: studio/history.json
