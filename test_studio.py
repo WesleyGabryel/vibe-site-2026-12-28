@@ -14,8 +14,8 @@ class Test(unittest.TestCase):
             self.assertEqual(s.choose(self.history[:i])[0],n)
 
     def test_winner(self):
-        for e in self.history: e['stats']['youtube']=1
-        self.history[4]['stats']['youtube']=9
+        for e in self.history: e['stats']['instagram']=1
+        self.history[4]['stats']['instagram']=9
         self.assertEqual(s.choose(self.history)[0],s.NICHES[4])
 
     def test_rotation(self):
@@ -23,14 +23,14 @@ class Test(unittest.TestCase):
 
     @patch('studio.api')
     def test_window(self,api):
-        api.return_value={'data':[dict(postId=str(i),platform='youtube',accountId='youtube',
+        api.return_value={'data':[dict(postId=str(i),platform='instagram',accountId='instagram',
             publishedAt=f'2026-12-{d}T12:00:00Z',metrics=dict(views=100)) for i,d in enumerate([20,26,28])]}
         s.sync(self.history,self.targets,date(2026,12,29))
         self.assertEqual([bool(e['stats']) for e in self.history[:3]],[False,True,False])
 
     @patch('studio.api')
     def test_ambiguous(self,api):
-        api.return_value={'data':[dict(platform=p,id=p,profileId='one') for p in (*s.NETWORKS,'youtube')]}
+        api.return_value={'data':[dict(platform=p,id=p,profileId='one') for p in (*s.NETWORKS,'instagram')]}
         with self.assertRaises(ValueError): s.accounts()
 
     @patch('studio.urlopen')
@@ -41,6 +41,7 @@ class Test(unittest.TestCase):
                              dict(status='completed',url='https://example.org/v'),dict(id='ok')]
             s.deliver(Path(__file__),self.targets,'Teste',mode,'2026-12-29')
             body=api.call_args.args[1]
-            self.assertTrue(body['platforms'][2]['platformOptions']['draft'])
+            self.assertEqual([d['platform'] for d in body['platforms']],['instagram','tiktok'])
+            self.assertTrue(body['platforms'][1]['platformOptions']['draft'])
             self.assertEqual('publishNow' in body,mode=='publicar')
             self.assertEqual('isDraft' in body,mode=='revisao')
