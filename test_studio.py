@@ -30,8 +30,14 @@ class Test(unittest.TestCase):
 
     @patch('studio.api')
     def test_ambiguous(self,api):
-        api.return_value={'data':[dict(platform=p,id=p,profileId='one') for p in (*s.NETWORKS,'instagram')]}
+        api.return_value={'data':[dict(platform=p,id=p,profileId='one',username='girosoltooficial') for p in (*s.NETWORKS,'instagram')]}
         with self.assertRaises(ValueError): s.accounts()
+
+    @patch('studio.api')
+    def test_instagram_only(self,api):
+        api.return_value={'data':[dict(platform='instagram',id='ig',profileId='one',username='GiroSoltoOficial'),
+                                 dict(platform='tiktok',id='personal',profileId='one',username='outraconta')]}
+        self.assertEqual(list(s.accounts()),['instagram'])
 
     @patch('studio.urlopen')
     @patch('studio.api')
