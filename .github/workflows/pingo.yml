@@ -14,7 +14,7 @@ permissions:
 concurrency: pingo-3d
 jobs:
   fila:
-    if: github.event_name != 'schedule' || vars.PINGO_ATIVO != 'NAO'
+    if: github.event_name != 'schedule' || vars.PINGO_ATIVO != 'NAO' && vars.PINGO_FORMATO_APROVADO == 'SIM'
     runs-on: ubuntu-latest
     outputs:
       temas: ${{ steps.fila.outputs.temas }}
@@ -55,7 +55,8 @@ jobs:
           export VARIANTE=$(( (DIA + OFFSET) % 5 ))
           bash pingo/gerar.sh "$TEMA"
           echo "Vídeo criado para crianças." >> "$GITHUB_STEP_SUMMARY"
-      - name: Enviar ao canal correto (somente com OAuth configurado)
+      - name: Enviar ao canal correto (somente com OAuth configurado e formato aprovado)
+        if: vars.PINGO_FORMATO_APROVADO == 'SIM'
         env:
           TEMA: ${{ matrix.tema }}
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
