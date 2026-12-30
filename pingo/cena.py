@@ -56,7 +56,7 @@ for pos,e,size in [((-3,-5,7),390,5),((3,2,5),260,3)]:
     aim(l,(0,0,1))
 navy,white,orange,gold='12306B','FFF6E8','FF7816','FFBB08'
 ball(0,0,-20,40,40,20,'B6EEFF')
-ball(0,9,2,30,1,15,'4FCFFF')
+ball(0,9,2,30,1,15,['4FCFFF','80DEB8','FFB9DB','B5A7FF','FFD88D'][int(os.getenv('VARIANTE','0'))%5])
 for x,h in [(-3,2.7),(-1,1.6),(1,2),(3,3)]:
     ball(x,6,0,2.2,2,h,'81CAFB')
     ball(x,5.9,h*.72,1.6,1.6,h*.32,'FAFCFF')
@@ -95,7 +95,7 @@ colors=['FF415D','1D98F9','FFB000']
 balls=[ball(x,-1.42,.36,.33,.33,.33,c) for x,c in zip([-1,0,1],colors)]
 target=int(os.getenv('ALVO','1'))
 tema=os.getenv('TEMA','memoria')
-assert tema in ('memoria','pulo','tamanho','posicao')
+assert tema in ('memoria','pulo','tamanho','posicao','cor')
 def ramp(t):return max(0,min(1,t))
 def smooth(t):
     u=ramp(t)
@@ -133,6 +133,8 @@ for f in range(1,289):
                 sc+=extra
                 o.location.z+=extra
             if tema=='posicao' and j==target:o.location.z+=wave*.48
+            if tema=='cor' and j==target:
+                o.location.z+=.62*max(0,1-((t-17.5)/.65)**2)
         o.scale=(sc,sc,sc)
         pose(o,'location');pose(o,'scale')
     cam.data.ortho_scale=7.8-.65*(smooth(t/2)-smooth((t-2)/1.2))-.55*(smooth((t-11)/3)-smooth(t-15))
