@@ -1,55 +1,63 @@
-name: Turma Pingo 3D
+name: Turma Pingo · 5 animações 3D
 on:
   workflow_dispatch:
     inputs:
       tema:
         type: choice
         description: Brincadeira
-        options: [memoria, pulo, tamanho, posicao]
-        default: memoria
+        options: [todos, memoria, pulo, tamanho, posicao, cor]
+        default: todos
   schedule:
-    - cron: '23 14 * * *'
-  push:
-    branches: [main]
-    paths: ['.github/workflows/pingo.yml']
+    - cron: '0 8 * * *'
 permissions:
   contents: read
 concurrency: pingo-3d
 jobs:
-  animar:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 45
+  fila:
+    if: github.event_name != 'schedule' || vars.PINGO_ATIVO != 'NAO'
+    runs-on: ubuntu-latest
+    outputs:
+      temas: ${{ steps.fila.outputs.temas }}
     steps:
       - id: fila
         env:
-          TEMA: ${{ inputs.tema }}
+          SELECTED: ${{ inputs.tema }}
         run: |
-          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
-            case "$(date -u +%F)" in
-              2026-12-30) TEMA=pulo ;;
-              2026-12-31) TEMA=tamanho ;;
-              2027-01-01) TEMA=posicao ;;
-              *) exit 0 ;;
-            esac
+          if [[ "$SELECTED" == "" || "$SELECTED" == "todos" ]]; then
+            echo 'temas=["memoria","pulo","tamanho","posicao","cor"]' >> "$GITHUB_OUTPUT"
+          else
+            printf 'temas=["%s"]\n' "$SELECTED" >> "$GITHUB_OUTPUT"
           fi
-          echo "tema=${TEMA:-memoria}" >> "$GITHUB_OUTPUT"
+  animar:
+    needs: fila
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        tema: ${{ fromJSON(needs.fila.outputs.temas) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
       - uses: actions/checkout@v5
-        if: steps.fila.outputs.tema != ''
         with:
           persist-credentials: false
-      - name: Gerar prévia infantil
-        if: steps.fila.outputs.tema != ''
+      - name: Gerar animação infantil com áudio e legenda
         env:
-          TEMA: ${{ steps.fila.outputs.tema }}
+          TEMA: ${{ matrix.tema }}
           SIZE: '80'
+          SAMPLES: '8'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y blender ffmpeg espeak-ng fonts-dejavu-core
+          case "$TEMA" in memoria) OFFSET=0 ;; pulo) OFFSET=1 ;; tamanho) OFFSET=2 ;; posicao) OFFSET=3 ;; cor) OFFSET=4 ;; esac
+          DIA=$(( $(date -u +%s) / 86400 ))
+          export ALVO=$(( (DIA + OFFSET) % 3 ))
+          export VARIANTE=$(( (DIA + OFFSET) % 5 ))
           bash pingo/gerar.sh "$TEMA"
+          echo "Vídeo criado para crianças. Envio público ao YouTube ainda depende de integração autorizada." >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v6
-        if: steps.fila.outputs.tema != ''
         with:
-          name: Pingo-${{ steps.fila.outputs.tema }}
+          name: Pingo-${{ matrix.tema }}
           path: |
             Pingo.mp4
             episodio.json
