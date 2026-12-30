@@ -27,7 +27,7 @@ jobs:
       - run: /usr/bin/python3 studio.py
         env:
           ZERNIO_KEY: ${{ secrets.ZERNIO_KEY }}
-          MODO: ${{ vars.MODO || 'previa' }}
+          MODO: ${{ vars.MODO || (secrets.ZERNIO_KEY != '' && 'publicar' || 'previa') }}
       - uses: actions/cache/save@v5
         if: success() && hashFiles('studio/history.json') != ''
         with:
