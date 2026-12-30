@@ -54,8 +54,17 @@ jobs:
           export ALVO=$(( (DIA + OFFSET) % 3 ))
           export VARIANTE=$(( (DIA + OFFSET) % 5 ))
           bash pingo/gerar.sh "$TEMA"
-          echo "Vídeo criado para crianças. Envio público ao YouTube ainda depende de integração autorizada." >> "$GITHUB_STEP_SUMMARY"
+          echo "Vídeo criado para crianças." >> "$GITHUB_STEP_SUMMARY"
+      - name: Enviar ao canal correto (somente com OAuth configurado)
+        env:
+          TEMA: ${{ matrix.tema }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_PUBLICAR: ${{ vars.YOUTUBE_PUBLICAR }}
+        run: python3 pingo/youtube.py
       - uses: actions/upload-artifact@v6
+        if: always()
         with:
           name: Pingo-${{ matrix.tema }}
           path: |
