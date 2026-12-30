@@ -18,7 +18,7 @@ permissions:
 concurrency: estudio-diario
 jobs:
   produzir:
-    if: github.event_name != 'schedule' || vars.ATIVO != 'NAO'
+    if: github.event_name != 'schedule' || vars.ATIVO != 'NAO' && vars.GIRO_FORMATO_APROVADO == 'SIM'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -37,7 +37,7 @@ jobs:
       - run: /usr/bin/python3 studio.py
         env:
           ZERNIO_KEY: ${{ secrets.ZERNIO_KEY }}
-          MODO: ${{ github.event_name == 'workflow_dispatch' && inputs.modo || vars.MODO || (secrets.ZERNIO_KEY != '' && 'publicar' || 'previa') }}
+          MODO: ${{ github.event_name == 'workflow_dispatch' && inputs.modo || vars.MODO || 'previa' }}
           QUANTIDADE: ${{ github.event_name == 'workflow_dispatch' && inputs.quantidade || '5' }}
       - uses: actions/cache/save@v5
         if: always() && hashFiles('studio/history.json') != ''
