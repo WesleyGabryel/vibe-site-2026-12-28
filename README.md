@@ -1,6 +1,6 @@
 # Estúdio 10
 
-Um vídeo vertical por dia, em português brasileiro. A primeira execução gera uma prévia. Sem contas conectadas, nenhum vídeo sai para as redes.
+Um vídeo vertical por dia, em português brasileiro. A primeira execução gera uma prévia. Sem a chave de integração, nenhum vídeo sai para as redes. A automação seleciona exclusivamente @girosoltooficial.
 
 **[Abrir episódios e executar](https://github.com/WesleyGabryel/vibe-site-2026-12-28/actions/workflows/diario.yml)** · [Conectar contas no Zernio](https://zernio.com) · [Segredos](https://github.com/WesleyGabryel/vibe-site-2026-12-28/settings/secrets/actions) · [Variáveis](https://github.com/WesleyGabryel/vibe-site-2026-12-28/settings/variables/actions)
 
@@ -8,13 +8,13 @@ Um vídeo vertical por dia, em português brasileiro. A primeira execução gera
 
 1. Abra Actions → Estúdio 10. Na execução concluída, baixe o artefato episodio. Ele inclui o MP4 e o roteiro. O resumo da execução mostra os resultados por nicho.
 2. No Zernio, crie um perfil dedicado com uma conta de cada rede, Instagram profissional e TikTok. Verifique o custo e a disponibilidade de publicação e Analytics no seu plano. Use uma chave limitada a esse perfil.
-3. No GitHub, em Settings → Secrets and variables → Actions → Secrets → New repository secret, salve ZERNIO_KEY com a chave de API do Zernio. Nunca coloque chaves no código, no chat ou em Variables.
-4. Na aba Variables, crie MODO com o valor revisao. Execute Run workflow. Confira a conta, a narração e os fatos no rascunho do Zernio. Para alimentar as métricas, publique o próprio rascunho, sem criar outra postagem.
-5. Apenas quando quiser liberar envios públicos automáticos, altere MODO para publicar. O próximo episódio irá para Instagram público e para a caixa de entrada do TikTok, onde você conclui a postagem. O canal é destinado a adultos. Para manter controle editorial, continue em revisao.
+3. No GitHub, em Settings → Secrets and variables → Actions → Secrets → New repository secret, salve ZERNIO_KEY com a chave de API do Zernio. Use Publishing, Accounts e Analytics no perfil dedicado à Giro Solto. Com a chave salva, a publicação no Instagram é habilitada por padrão. Nunca coloque chaves no código, no chat ou em Variables.
+4. Para revisar antes de postar, na aba Variables, crie MODO com o valor revisao. Execute Run workflow. Confira a conta, a narração e os fatos no rascunho do Zernio. Para alimentar as métricas, publique o próprio rascunho, sem criar outra postagem.
+5. Apenas quando quiser liberar envios públicos automáticos, altere MODO para publicar. O próximo episódio irá para Instagram público e, se @girosoltooficial no TikTok também estiver conectado ao mesmo perfil, para a caixa de entrada do TikTok, onde você conclui a postagem. O canal é destinado a adultos. Para manter controle editorial, continue em revisao.
 
 | Variável | Efeito |
 |---|---|
-| MODO ausente ou previa | Só gera o arquivo no GitHub |
+| MODO ausente | Publica se ZERNIO_KEY estiver configurada; sem chave gera prévia |\n| MODO = previa | Só gera o arquivo no GitHub |
 | MODO = revisao | Envia ao Zernio como rascunho, sem publicar |
 | MODO = publicar | Solicita postagem pública no Instagram e rascunho no TikTok |
 | ATIVO = NAO | Pausa a produção no GitHub. Para pausar os roteiros, pause também Roteiros do Estúdio 10 no ChatGPT. Execuções manuais continuam disponíveis |
