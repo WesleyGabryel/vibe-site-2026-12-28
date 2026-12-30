@@ -1,8 +1,18 @@
-name: Estúdio 10
+name: Giro Solto · 5 vídeos por dia
 on:
   workflow_dispatch:
+    inputs:
+      modo:
+        description: 'Validar contas (sem postar), previa ou publicar'
+        default: validar
+        type: choice
+        options: [validar, previa, publicar, revisao]
+      quantidade:
+        description: 'Quantidade em execução manual'
+        default: '2'
+        type: string
   schedule:
-    - cron: '17 18 * * *'
+    - cron: '0 8 * * *'
 permissions:
   contents: read
 concurrency: estudio-diario
@@ -10,7 +20,7 @@ jobs:
   produzir:
     if: github.event_name != 'schedule' || vars.ATIVO != 'NAO'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
         with:
@@ -27,9 +37,10 @@ jobs:
       - run: /usr/bin/python3 studio.py
         env:
           ZERNIO_KEY: ${{ secrets.ZERNIO_KEY }}
-          MODO: ${{ vars.MODO || (secrets.ZERNIO_KEY != '' && 'publicar' || 'previa') }}
+          MODO: ${{ github.event_name == 'workflow_dispatch' && inputs.modo || vars.MODO || (secrets.ZERNIO_KEY != '' && 'publicar' || 'previa') }}
+          QUANTIDADE: ${{ github.event_name == 'workflow_dispatch' && inputs.quantidade || '5' }}
       - uses: actions/cache/save@v5
-        if: success() && hashFiles('studio/history.json') != ''
+        if: always() && hashFiles('studio/history.json') != ''
         with:
           path: studio/history.json
           key: studio-v1-${{ github.run_id }}-${{ github.run_attempt }}
