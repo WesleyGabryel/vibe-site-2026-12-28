@@ -2,11 +2,11 @@
 set -euo pipefail
 export TEMA="${1:-memoria}"
 case "$TEMA" in
-  memoria|posicao) export ALVO=1 ;;
-  pulo) export ALVO=0 ;;
-  tamanho) export ALVO=2 ;;
+  memoria|pulo|tamanho|posicao|cor) ;;
   *) exit 2 ;;
 esac
+export ALVO="${ALVO:-1}"
+export VARIANTE="${VARIANTE:-0}"
 mkdir -p frames
 blender -b --python-exit-code 1 -P pingo/cena.py -a > blender.log || { tail -25 blender.log; exit 1; }
 python3 pingo/voz.py
