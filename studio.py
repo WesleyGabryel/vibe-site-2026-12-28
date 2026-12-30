@@ -2,6 +2,7 @@ import os, json, math, statistics, uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.request import Request, urlopen
+from urllib.error import HTTPError
 from urllib.parse import urlencode
 from render import render
 
@@ -32,8 +33,12 @@ def accounts():
     rows=result.get('data',result.get('accounts',[]))
     targets={}
     for p in NETWORKS:
-        matches=[a for a in rows if a['platform']==p and a.get('isActive',True)]
-        if len(matches)!=1: raise ValueError('Conecte exatamente uma conta de '+p)
+        matches=[a for a in rows if a['platform']==p and a.get('isActive',True)
+                 and str(a.get('username','')).lstrip('@').casefold()=='girosoltooficial']
+        if not matches and p=='tiktok':
+            print('TikTok ainda não confirmado; publicar só no Instagram.')
+            continue
+        if len(matches)!=1: raise ValueError('Conecte exatamente uma conta @girosoltooficial de '+p)
         targets[p]=matches[0]
     if len({a['profileId'] for a in targets.values()})!=1:
         raise ValueError('Use o mesmo perfil Zernio')
@@ -95,7 +100,7 @@ def deliver(path,targets,title,mode,day):
     if ready.get('status')!='completed': raise ValueError('Upload incompleto')
     options={'instagram':{},'tiktok':dict(draft=True)}
     body=dict(content=title+' • Roteiro e voz com IA',mediaItems=[dict(type='video',url=ready['url'])],
-              platforms=[dict(platform=p,accountId=targets[p]['id'],platformOptions=options[p]) for p in NETWORKS])
+              platforms=[dict(platform=p,accountId=targets[p]['id'],platformOptions=options[p]) for p in targets])
     body['isDraft' if mode=='revisao' else 'publishNow']=True
     key=str(uuid.uuid5(uuid.NAMESPACE_URL,'studio10/'+targets['instagram']['id']+'/'+day))
     post=api('posts',body,key)
@@ -117,7 +122,11 @@ def main():
         return
     if mode!='previa':
         targets=accounts()
-        sync(history,targets,today)
+        try:
+            sync(history,targets,today)
+        except HTTPError as error:
+            if error.code not in (402,403): raise
+            print('::warning::Métricas indisponíveis neste plano; usando o histórico existente.')
     topic,scores=choose(history)
     try:
         title,scenes=write_script(topic,history,day)
